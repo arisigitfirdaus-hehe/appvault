@@ -4928,8 +4928,35 @@
 
     function soundCheckMp3() {
         return new Promise(function (resolve) {
+            // Coba pertama: bgm.mp3
             var audio = new Audio();
             audio.src = 'bgm.mp3';
+            audio.preload = 'none';
+            // Daftar file yang dicek: mulai dari bgm.mp3, lalu file pelanggan
+            var testedFiles = ['bgm.mp3', '1 Minute Relaxing Music - Peaceful Ambient - Stress Relief - Nature Background - Meditation.mp3'];
+            var timedOut = false;
+            var timer = setTimeout(function () {
+                timedOut = true;
+                resolve(false);
+            }, 1500);
+            audio.addEventListener('canplaythrough', function () {
+                if (!timedOut) { clearTimeout(timer); resolve(true); }
+            }, { once: true });
+            audio.addEventListener('error', function () {
+                if (!timedOut) { clearTimeout(timer); resolve(false); }
+            }, { once: true });
+            // Jika bgm.mp3 gagal, coba file berikutnya
+            tryNextFile();
+        });
+
+        function tryNextFile() {
+            // Ambil nama file kedua dari array (nama yang diinginkan pengguna)
+            var nextFile = testedFiles.length > 1 ? testedFiles[1] : null;
+            if (!nextFile) { resolve(false); return; }
+
+            var audio = new Audio();
+            // URL-encode filename dengan spasi menjadi %20
+            audio.src = encodeURIComponent(nextFile).replace(/%20/gi, '+');
             audio.preload = 'none';
             var timedOut = false;
             var timer = setTimeout(function () {
@@ -4942,7 +4969,9 @@
             audio.addEventListener('error', function () {
                 if (!timedOut) { clearTimeout(timer); resolve(false); }
             }, { once: true });
-        });
+            // Cek apah masih ada file selanjutnya (tidak ada, jadi selesai)
+            tryNextFile();
+        }
     }
 
     function soundStartMp3() {
