@@ -2725,10 +2725,12 @@
                     </button>
 
                     <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <img class="sound-icon sound-off" id="soundOffIcon" src="music-off.png" alt="Musik mati" aria-hidden="true"
-                             onerror="this.style.display='none';">
-                        <img class="sound-icon sound-on" id="soundOnIcon" src="music-on.png" alt="Musik nyala" aria-hidden="true"
-                             style="display:none" onerror="this.style.display='none';">
+                        <span class="sound-icon sound-off" id="soundOffIcon" aria-hidden="true">
+                            <i class="bi bi-volume-mute" style="font-size:18px;color:currentColor;"></i>
+                        </span>
+                        <span class="sound-icon sound-on" id="soundOnIcon" aria-hidden="true" style="display:none">
+                            <i class="bi bi-volume-up" style="font-size:18px;color:#1a56db;"></i>
+                        </span>
                     </button>
 
                     <div class="dropdown header-menu">
