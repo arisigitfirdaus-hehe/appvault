@@ -2446,6 +2446,68 @@
         .password-input-wrap .eye-toggle:hover {
             color: var(--primary);
         }
+
+        .credential-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--bg-base);
+        }
+
+        .credential-toggle-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .credential-toggle-title {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .credential-toggle-title .bi {
+            color: var(--primary);
+            font-size: 0.9rem;
+        }
+
+        .credential-toggle-hint {
+            color: var(--muted);
+            font-size: 0.72rem;
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .credential-toggle .pin-switch {
+            flex-shrink: 0;
+        }
+
+        .credential-fields {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            transition: grid-template-rows 0.3s ease, opacity 0.22s ease;
+        }
+
+        .credential-fields.is-open {
+            grid-template-rows: 1fr;
+            opacity: 1;
+        }
+
+        .credential-fields-inner {
+            min-height: 0;
+            overflow: hidden;
+        }
     </style>
 </head>
 <body>
@@ -2699,41 +2761,65 @@
                         <div class="invalid-note d-none" id="vaultContentError" role="alert"></div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="vaultEmail" class="form-label">Email / Username (opsional)</label>
-                        <input
-                            type="text"
-                            class="form-control"
-                            id="vaultEmail"
-                            name="email"
-                            placeholder="email@contoh.com atau username"
-                            autocomplete="off"
-                        >
-                        <div class="invalid-note d-none" id="vaultEmailError" role="alert"></div>
+                    <div class="credential-toggle">
+                        <label class="credential-toggle-text" for="vaultCredentialToggle">
+                            <span class="credential-toggle-title">
+                                <i class="bi bi-person-lock" aria-hidden="true"></i>
+                                Sertakan Email &amp; Password
+                            </span>
+                            <span class="credential-toggle-hint">Simpan kredensial akun bersama catatan ini.</span>
+                        </label>
+                        <div class="form-check form-switch pin-switch">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                role="switch"
+                                id="vaultCredentialToggle"
+                                aria-controls="vaultCredentialFields"
+                                aria-expanded="false"
+                            >
+                        </div>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="vaultPassword" class="form-label">Password (opsional)</label>
-                        <div class="password-input-wrap">
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="vaultPassword"
-                                name="password"
-                                placeholder="••••••••"
-                                autocomplete="new-password"
-                            >
-                            <button
-                                type="button"
-                                class="eye-toggle"
-                                id="toggleVaultPassword"
-                                aria-label="Tampilkan password"
-                                aria-pressed="false"
-                            >
-                                <i class="bi bi-eye-slash" id="vaultPasswordEye" aria-hidden="true"></i>
-                            </button>
+                    <div class="credential-fields" id="vaultCredentialFields" aria-hidden="true">
+                        <div class="credential-fields-inner">
+                            <div class="mb-3">
+                                <label for="vaultEmail" class="form-label">Email / Username (opsional)</label>
+                                <input
+                                    type="text"
+                                    class="form-control"
+                                    id="vaultEmail"
+                                    name="email"
+                                    placeholder="email@contoh.com atau username"
+                                    autocomplete="off"
+                                >
+                                <div class="invalid-note d-none" id="vaultEmailError" role="alert"></div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="vaultPassword" class="form-label">Password (opsional)</label>
+                                <div class="password-input-wrap">
+                                    <input
+                                        type="password"
+                                        class="form-control"
+                                        id="vaultPassword"
+                                        name="password"
+                                        placeholder="••••••••"
+                                        autocomplete="new-password"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="eye-toggle"
+                                        id="toggleVaultPassword"
+                                        aria-label="Tampilkan password"
+                                        aria-pressed="false"
+                                    >
+                                        <i class="bi bi-eye-slash" id="vaultPasswordEye" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div class="invalid-note d-none" id="vaultPasswordError" role="alert"></div>
+                            </div>
                         </div>
-                        <div class="invalid-note d-none" id="vaultPasswordError" role="alert"></div>
                     </div>
 
                     <button type="submit" class="sheet-submit">
@@ -3322,6 +3408,8 @@
         vaultCategoryError: byId('vaultCategoryError'),
         vaultContent: byId('vaultContent'),
         vaultContentError: byId('vaultContentError'),
+        vaultCredentialToggle: byId('vaultCredentialToggle'),
+        vaultCredentialFields: byId('vaultCredentialFields'),
         vaultSubmitIcon: byId('vaultSubmitIcon'),
         vaultSubmitText: byId('vaultSubmitText'),
         vaultEmail: byId('vaultEmail'),
@@ -3824,6 +3912,25 @@
         }
     }
 
+    function setVaultCredentialsVisible(show) {
+        if (!dom.vaultCredentialToggle || !dom.vaultCredentialFields) return;
+
+        dom.vaultCredentialToggle.checked = show;
+        dom.vaultCredentialToggle.setAttribute('aria-expanded', show ? 'true' : 'false');
+        dom.vaultCredentialFields.classList.toggle('is-open', show);
+        dom.vaultCredentialFields.setAttribute('aria-hidden', show ? 'false' : 'true');
+
+        if ('inert' in dom.vaultCredentialFields) {
+            dom.vaultCredentialFields.inert = !show;
+        } else {
+            [dom.vaultEmail, dom.vaultPassword, dom.toggleVaultPassword].forEach(function (field) {
+                if (!field) return;
+                if (show) field.removeAttribute('tabindex');
+                else field.setAttribute('tabindex', '-1');
+            });
+        }
+    }
+
     function openVaultSheet(vault) {
         ui.editingVaultId = vault ? vault.id : null;
         ui.vaultDraftCategory = vault
@@ -3835,6 +3942,7 @@
         dom.vaultContent.value = vault ? vault.content : '';
         dom.vaultEmail.value = vault ? (vault.email || '') : '';
         dom.vaultPassword.value = vault ? (vault.password || '') : '';
+        setVaultCredentialsVisible(Boolean(vault && (vault.email || vault.password)));
         dom.vaultPassword.type = 'password';
         if (dom.vaultPasswordEye) dom.vaultPasswordEye.className = 'bi bi-eye-slash';
         if (dom.toggleVaultPassword) dom.toggleVaultPassword.setAttribute('aria-pressed', 'false');
@@ -3893,8 +4001,9 @@
 
         var title = dom.vaultTitle.value.trim();
         var content = dom.vaultContent.value;
-        var email = dom.vaultEmail.value.trim();
-        var password = dom.vaultPassword.value;
+        var includeCredentials = dom.vaultCredentialToggle ? dom.vaultCredentialToggle.checked : true;
+        var email = includeCredentials ? dom.vaultEmail.value.trim() : '';
+        var password = includeCredentials ? dom.vaultPassword.value : '';
         var selectedCategory = dom.vaultForm.querySelector('input[name="vaultCategory"]:checked');
         var hasErrors = false;
 
@@ -3921,6 +4030,14 @@
             if (dom.vaultTitle.classList.contains('is-invalid')) dom.vaultTitle.focus();
             else if (dom.vaultContent.classList.contains('is-invalid')) dom.vaultContent.focus();
             return;
+        }
+
+        if (!includeCredentials) {
+            dom.vaultEmail.value = '';
+            dom.vaultPassword.value = '';
+            dom.vaultPassword.type = 'password';
+            if (dom.vaultPasswordEye) dom.vaultPasswordEye.className = 'bi bi-eye-slash';
+            if (dom.toggleVaultPassword) dom.toggleVaultPassword.setAttribute('aria-pressed', 'false');
         }
 
         var category = findCategoryByName(selectedCategory.value) || fallbackCategory();
@@ -4397,6 +4514,12 @@
             dom.vaultPassword.focus({ preventScroll: true });
         });
 
+        if (dom.vaultCredentialToggle) {
+            dom.vaultCredentialToggle.addEventListener('change', function () {
+                setVaultCredentialsVisible(dom.vaultCredentialToggle.checked);
+            });
+        }
+
         dom.vaultCategoryChoices.addEventListener('change', function (event) {
             if (event.target.matches('input[name="vaultCategory"]')) {
                 ui.vaultDraftCategory = event.target.value;
@@ -4407,6 +4530,7 @@
         dom.vaultSheet.addEventListener('hidden.bs.offcanvas', function () {
             ui.editingVaultId = null;
             ui.vaultDraftCategory = null;
+            setVaultCredentialsVisible(false);
             clearVaultErrors();
         });
     }
