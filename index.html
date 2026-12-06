@@ -2725,12 +2725,15 @@
                     </button>
 
                     <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <span class="sound-icon sound-off" id="soundOffIcon" aria-hidden="true">
-                            <i class="bi bi-volume-mute" style="font-size:18px;color:currentColor;"></i>
+                        <!-- Tombol Sound (desain kotak solid, selalu muncul di HP) -->
+                    <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
+                        <span class="sound-icon sound-off" id="soundOffIcon" aria-hidden="true" style="width:32px;height:32px;background:var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:16px;">
+                            M
                         </span>
-                        <span class="sound-icon sound-on" id="soundOnIcon" aria-hidden="true" style="display:none">
-                            <i class="bi bi-volume-up" style="font-size:18px;color:#1a56db;"></i>
+                        <span class="sound-icon sound-on" id="soundOnIcon" aria-hidden="true" style="width:32px;height:32px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;display:none;">
+                            S
                         </span>
+                    </button>
                     </button>
 
                     <div class="dropdown header-menu">
