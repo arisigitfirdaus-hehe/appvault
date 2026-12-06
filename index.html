@@ -31,7 +31,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
-
         :root {
             color-scheme: light;
             --page-bg: #e4eef9;
@@ -197,7 +196,7 @@
             to { transform: translateX(10px) translateY(-6px); }
         }
 
-        /* Header Section (Transparent at top so clouds & waves shine through) */
+        /* Header Section */
         .app-header {
             position: sticky;
             top: 0;
@@ -235,7 +234,9 @@
             width: 44px;
             height: 44px;
             border-radius: 14px;
-            background: linear-gradient(145deg, #2b72f6, #1852d6);
+            background: transparent;
+            padding: 0;
+            overflow: hidden;
             color: #ffffff;
             display: grid;
             place-items: center;
@@ -343,16 +344,23 @@
         .sound-pill {
             display: inline-flex;
             align-items: center;
-            gap: 3px;
-            padding: 3.5px;
-            border: 1px solid rgba(255, 255, 255, 0.35);
-            border-radius: 999px;
-            background: var(--pill-bg);
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.78);
             backdrop-filter: blur(8px);
             cursor: pointer;
-            transition: transform 0.16s ease;
+            transition: transform 0.16s ease, background-color 0.2s ease, border-color 0.2s ease;
             position: relative;
             overflow: visible;
+        }
+
+        html[data-theme="dark"] .sound-pill {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(148, 163, 184, 0.2);
         }
 
         .sound-pill:active {
@@ -360,50 +368,33 @@
         }
 
         .sound-pill .sound-icon {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-            display: block;
+            font-size: 1.02rem;
+            line-height: 1;
+            display: grid;
+            place-items: center;
         }
 
-        .sound-pill img {
-            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
-        }
-
-        .sound-pill .sound-on img {
-            animation: soundPulse 2.5s ease-in-out infinite;
-        }
-
-        @keyframes soundPulse {
-            0%, 100% { transform: scale(1); opacity: 1; }
-            50% { transform: scale(1.05); opacity: 0.85; }
+        .sound-pill.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
         }
 
         .sound-pill .sound-wave {
             position: absolute;
             inset: -4px;
-            border-radius: 999px;
-            background: conic-gradient(from 90deg, transparent 0%, rgba(26, 86, 219, 0.35) 25%, transparent 50%, rgba(26, 86, 219, 0.35) 75%, transparent 100%);
-            mask: radial-gradient(circle, transparent 60%, black 65%);
-            -webkit-mask: radial-gradient(circle, transparent 60%, black 65%);
-            animation: soundRotate 3s linear infinite;
+            border-radius: 50%;
+            border: 2px solid var(--primary);
             opacity: 0;
-            transition: opacity 0.3s ease;
             pointer-events: none;
         }
 
         .sound-pill.active .sound-wave {
-            opacity: 1;
+            animation: soundPulseWave 2s ease-out infinite;
         }
 
-        @keyframes soundRotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        .logout-form {
-            display: flex;
-            margin: 0;
+        @keyframes soundPulseWave {
+            0% { transform: scale(0.95); opacity: 0.65; }
+            100% { transform: scale(1.32); opacity: 0; }
         }
 
         .logout-btn {
@@ -434,7 +425,7 @@
             transform: scale(0.9);
         }
 
-        /* Greeting (2-line bold style matching reference) */
+        /* Greeting */
         .greeting-wrap {
             position: relative;
             z-index: 1010;
@@ -598,62 +589,6 @@
             position: relative;
             z-index: 2;
             padding: 10px 18px 0;
-        }
-
-        .app-notice {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 14px;
-            padding: 12px 14px;
-            border: 1px solid transparent;
-            border-radius: 16px;
-            font-size: 0.83rem;
-            line-height: 1.5;
-            animation: noticeIn 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .app-notice > .bi {
-            flex-shrink: 0;
-            margin-top: 2px;
-            font-size: 1rem;
-        }
-
-        .app-notice.notice-success {
-            border-color: rgba(5, 150, 105, 0.18);
-            background: var(--success-soft);
-            color: var(--success);
-        }
-
-        .app-notice.notice-error {
-            border-color: rgba(220, 38, 38, 0.18);
-            background: var(--danger-soft);
-            color: var(--danger);
-        }
-
-        .notice-body {
-            flex: 1;
-            min-width: 0;
-        }
-
-        .notice-body ul {
-            margin: 4px 0 0;
-            padding-left: 16px;
-        }
-
-        .notice-close {
-            flex-shrink: 0;
-            width: 24px;
-            height: 24px;
-            display: grid;
-            place-items: center;
-            border: 0;
-            border-radius: 8px;
-            background: transparent;
-            color: currentColor;
-            font-size: 0.7rem;
-            opacity: 0.75;
-            cursor: pointer;
         }
 
         .vault-list {
@@ -876,10 +811,10 @@
             text-decoration: underline;
         }
 
-        /* Divided Bottom Action Bar (Salin | Pin | Hapus) */
+        /* Divided Bottom Action Bar */
         .card-actions {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            grid-template-columns: repeat(4, minmax(0, 1fr));
             border-top: 1px solid var(--border);
         }
 
@@ -897,14 +832,14 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 4px;
             width: 100%;
             height: 44px;
-            padding: 0 8px;
+            padding: 0 5px;
             border: 0;
             background: transparent;
             font-family: inherit;
-            font-size: 0.81rem;
+            font-size: 0.78rem;
             font-weight: 700;
             color: var(--text);
             cursor: pointer;
@@ -912,7 +847,7 @@
         }
 
         .action-btn i {
-            font-size: 0.88rem;
+            font-size: 0.84rem;
         }
 
         .action-btn:hover {
@@ -935,6 +870,24 @@
         .action-copy.copy-failed {
             background: var(--danger-soft);
             color: var(--danger);
+        }
+
+        .action-edit {
+            color: var(--primary);
+        }
+
+        html[data-theme="dark"] .action-edit {
+            color: #93c5fd;
+        }
+
+        .action-edit:hover {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        html[data-theme="dark"] .action-edit:hover {
+            background: rgba(59, 130, 246, 0.14);
+            color: #bfdbfe;
         }
 
         .action-pin.pinned-active {
@@ -1106,10 +1059,7 @@
             z-index: 1060;
         }
 
-        .modal-backdrop {
-            z-index: 1055;
-        }
-
+        .modal-backdrop,
         .offcanvas-backdrop {
             z-index: 1055;
         }
@@ -1494,11 +1444,7 @@
             padding: 0;
         }
 
-        .custom-color-native::-webkit-color-swatch {
-            border: 0;
-            border-radius: 10px;
-        }
-
+        .custom-color-native::-webkit-color-swatch,
         .custom-color-native::-moz-color-swatch {
             border: 0;
             border-radius: 10px;
@@ -1639,11 +1585,6 @@
             gap: 2px;
         }
 
-        .category-row-actions form {
-            display: flex;
-            margin: 0;
-        }
-
         .cat-icon-btn {
             width: 34px;
             height: 34px;
@@ -1675,26 +1616,6 @@
         .cat-delete-btn:hover {
             background: var(--danger-soft);
             color: var(--danger);
-        }
-
-        .category-sheet-error {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-            margin: 12px 0;
-            padding: 10px 12px;
-            border: 1px solid rgba(220, 38, 38, 0.18);
-            border-radius: 12px;
-            background: var(--danger-soft);
-            color: var(--danger);
-            font-size: 0.78rem;
-            font-weight: 600;
-            line-height: 1.45;
-        }
-
-        .category-sheet-error .bi {
-            flex-shrink: 0;
-            margin-top: 1px;
         }
 
         /* Detail Modal */
@@ -1992,11 +1913,6 @@
             to { opacity: 1; transform: translateY(0); }
         }
 
-        @keyframes noticeIn {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
         @media (min-width: 520px) {
             .app-shell {
                 box-shadow: 0 0 70px rgba(15, 45, 115, 0.12);
@@ -2006,7 +1922,6 @@
                 right: calc(50vw - 240px + 22px);
             }
         }
-    
 
         [hidden] {
             display: none !important;
@@ -2018,38 +1933,6 @@
 
         html.is-unlocked .lock-screen {
             display: none;
-        }
-
-        .card-actions {
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-        }
-
-        .action-btn {
-            gap: 4px;
-            padding: 0 5px;
-            font-size: 0.78rem;
-        }
-
-        .action-btn i {
-            font-size: 0.84rem;
-        }
-
-        .action-edit {
-            color: var(--primary);
-        }
-
-        html[data-theme="dark"] .action-edit {
-            color: #93c5fd;
-        }
-
-        .action-edit:hover {
-            background: var(--primary-soft);
-            color: var(--primary);
-        }
-
-        html[data-theme="dark"] .action-edit:hover {
-            background: rgba(59, 130, 246, 0.14);
-            color: #bfdbfe;
         }
 
         .search-reset,
@@ -2155,6 +2038,7 @@
             color: var(--primary);
         }
 
+        /* Lock Screen */
         .lock-screen {
             position: fixed;
             inset: 0;
@@ -2463,6 +2347,10 @@
             transition: background-color 0.15s ease, border-color 0.15s ease;
         }
 
+        .ep-row:last-child {
+            margin-bottom: 0;
+        }
+
         html[data-theme="dark"] .ep-row {
             background: rgba(255, 255, 255, 0.03);
         }
@@ -2501,26 +2389,7 @@
             color: var(--muted);
         }
 
-        .ep-eye {
-            flex-shrink: 0;
-            width: 30px;
-            height: 30px;
-            display: grid;
-            place-items: center;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--input-bg);
-            color: var(--muted);
-            cursor: pointer;
-            font-size: 0.75rem;
-            transition: color 0.15s ease, background-color 0.15s ease;
-        }
-
-        .ep-eye:hover {
-            color: var(--primary);
-            background: var(--primary-soft);
-        }
-
+        .ep-eye,
         .ep-copy {
             flex-shrink: 0;
             width: 30px;
@@ -2536,6 +2405,7 @@
             transition: color 0.15s ease, background-color 0.15s ease;
         }
 
+        .ep-eye:hover,
         .ep-copy:hover {
             color: var(--primary);
             background: var(--primary-soft);
@@ -2547,46 +2417,29 @@
         }
 
         /* Form input styles for email/password in vault sheet */
-        #vaultEmail,
-        #vaultPassword {
-            height: 48px;
-            padding: 0 14px;
-            border: 1.5px solid var(--border-strong);
-            border-radius: 14px;
-            background: var(--input-bg);
-            color: var(--text);
-            font-family: inherit;
-            font-size: 0.92rem;
-            box-shadow: none;
-            width: 100%;
-        }
-
-        #vaultEmail:focus,
-        #vaultPassword:focus {
-            border-color: var(--primary);
-            background: var(--card);
-            box-shadow: 0 0 0 4px var(--primary-ring);
-            outline: 0;
-        }
-
         .password-input-wrap {
             position: relative;
-            display: flex;
-            align-items: center;
+        }
+
+        #vaultPassword {
+            padding-right: 44px;
         }
 
         .password-input-wrap .eye-toggle {
             position: absolute;
-            right: 12px;
-            width: 30px;
-            height: 30px;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 34px;
+            height: 34px;
             display: grid;
             place-items: center;
             border: 0;
+            border-radius: 8px;
             background: transparent;
             color: var(--muted);
             cursor: pointer;
-            font-size: 0.8rem;
+            font-size: 0.9rem;
             z-index: 3;
         }
 
@@ -2695,7 +2548,7 @@
         <header class="app-header" id="appHeader">
             <div class="header-top">
                 <div class="brand-cluster">
-                    <div class="brand-squircle" style="background: transparent; padding: 0; overflow: hidden;" aria-hidden="true">
+                    <div class="brand-squircle" aria-hidden="true">
                         <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                             <defs>
                                 <clipPath id="qvHeaderLogo">
@@ -2725,11 +2578,9 @@
                     </button>
 
                     <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <!-- Tombol Sound -->
-                    <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <i class="bi bi-volume-mute" id="soundOffIcon" aria-hidden="true" style="font-size:18px;color:var(--muted);width:24px;height:24px;display:block;"></i>
-                        <i class="bi bi-volume-up" id="soundOnIcon" aria-hidden="true" style="font-size:18px;color:var(--primary);width:24px;height:24px;display:none;"></i>
-                    </button>
+                        <span class="sound-wave"></span>
+                        <i class="bi bi-volume-mute sound-icon" id="soundOffIcon" aria-hidden="true" style="color:var(--muted);"></i>
+                        <i class="bi bi-volume-up sound-icon" id="soundOnIcon" aria-hidden="true" style="color:var(--primary);display:none;"></i>
                     </button>
 
                     <div class="dropdown header-menu">
@@ -2861,25 +2712,27 @@
                         <div class="invalid-note d-none" id="vaultEmailError" role="alert"></div>
                     </div>
 
-                    <div class="mb-3 password-input-wrap">
+                    <div class="mb-3">
                         <label for="vaultPassword" class="form-label">Password (opsional)</label>
-                        <input
-                            type="password"
-                            class="form-control"
-                            id="vaultPassword"
-                            name="password"
-                            placeholder="••••••••"
-                            autocomplete="new-password"
-                        >
-                        <button
-                            type="button"
-                            class="eye-toggle"
-                            id="toggleVaultPassword"
-                            aria-label="Tampilkan password"
-                            aria-pressed="false"
-                        >
-                            <i class="bi bi-eye-slash" id="vaultPasswordEye" aria-hidden="true"></i>
-                        </button>
+                        <div class="password-input-wrap">
+                            <input
+                                type="password"
+                                class="form-control"
+                                id="vaultPassword"
+                                name="password"
+                                placeholder="••••••••"
+                                autocomplete="new-password"
+                            >
+                            <button
+                                type="button"
+                                class="eye-toggle"
+                                id="toggleVaultPassword"
+                                aria-label="Tampilkan password"
+                                aria-pressed="false"
+                            >
+                                <i class="bi bi-eye-slash" id="vaultPasswordEye" aria-hidden="true"></i>
+                            </button>
+                        </div>
                         <div class="invalid-note d-none" id="vaultPasswordError" role="alert"></div>
                     </div>
 
@@ -3154,7 +3007,6 @@
         if (window.crypto && typeof window.crypto.randomUUID === 'function') {
             return prefix + '-' + window.crypto.randomUUID();
         }
-
         return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
     }
 
@@ -3202,7 +3054,6 @@
 
     function findCategoryByName(name) {
         if (typeof name !== 'string') return null;
-
         var lowerName = name.toLowerCase();
         return state.categories.find(function (category) {
             return category.name.toLowerCase() === lowerName;
@@ -3434,7 +3285,6 @@
                 localStorage.setItem(DATA_KEY, JSON.stringify(freshState));
                 return freshState;
             }
-
             return normalizeState(JSON.parse(stored), false);
         } catch (error) {
             console.error('Quick Vault data could not be loaded.', error);
@@ -3516,10 +3366,9 @@
         restoreFileInput: byId('restoreFileInput'),
         lockVaultBtn: byId('lockVaultBtn'),
         themeToggles: Array.prototype.slice.call(document.querySelectorAll('[data-theme-toggle]')),
-        soundToggle: byId('soundToggle') ? byId('soundToggle') : null,
-        soundOnIcon: byId('soundOnIcon') ? byId('soundOnIcon') : null,
-        soundOffIcon: byId('soundOffIcon') ? byId('soundOffIcon') : null,
-        soundPill: byId('soundPill') ? byId('soundPill') : null
+        soundOnIcon: byId('soundOnIcon'),
+        soundOffIcon: byId('soundOffIcon'),
+        soundPill: byId('soundPill')
     };
 
     var state = loadState();
@@ -3698,7 +3547,9 @@
 
             if (!query) return true;
 
-            return vault.title.toLowerCase().indexOf(query) !== -1 || vault.content.toLowerCase().indexOf(query) !== -1 || (vault.email || '').toLowerCase().indexOf(query) !== -1 || (vault.password || '').toLowerCase().indexOf(query) !== -1;
+            return vault.title.toLowerCase().indexOf(query) !== -1 ||
+                   vault.content.toLowerCase().indexOf(query) !== -1 ||
+                   (vault.email || '').toLowerCase().indexOf(query) !== -1;
         }).sort(function (first, second) {
             var pinOrder = Number(second.isPinned) - Number(first.isPinned);
             if (pinOrder !== 0) return pinOrder;
@@ -3714,7 +3565,6 @@
 
     function renderCount() {
         if (!dom.vaultCount) return;
-
         var count = getFilteredVaults().length;
         dom.vaultCount.textContent = count + ' item';
     }
@@ -3778,35 +3628,30 @@
             var title = escapeHtml(vault.title);
             var vaultId = escapeHtml(vault.id);
 
-            var emailHtml = '';
-            var copyEmailHtml = '';
-            var copyPasswordHtml = '';
+            var epRowsHtml = '';
 
             if (vault.email) {
                 var emailId = 'email-' + vaultId;
-                emailHtml =
-                    '<div class="email-password-block">' +
+                epRowsHtml +=
                     '<div class="ep-row" data-ep-type="email" data-vault-id="' + vaultId + '">' +
-                    '<span class="ep-label">Email</span>' +
-                    '<span class="ep-value" id="' + emailId + '">' + escapeHtml(vault.email) + '</span>' +
-                    '<button type="button" class="ep-copy" data-action="copy-email" data-vault-id="' + vaultId + '" title="Salin Email"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
+                        '<span class="ep-label">Email</span>' +
+                        '<span class="ep-value" id="' + emailId + '">' + escapeHtml(vault.email) + '</span>' +
+                        '<button type="button" class="ep-copy" data-action="copy-email" data-vault-id="' + vaultId + '" title="Salin Email"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
                     '</div>';
             }
 
             if (vault.password) {
                 var passwordId = 'pass-' + vaultId;
-                emailHtml +=
+                epRowsHtml +=
                     '<div class="ep-row" data-ep-type="password" data-vault-id="' + vaultId + '">' +
-                    '<span class="ep-label">Password</span>' +
-                    '<span class="ep-value masked" id="' + passwordId + '">••••••••</span>' +
-                    '<button type="button" class="ep-eye" data-action="toggle-password" data-vault-id="' + vaultId + '" title="Tampilkan password"><i class="bi bi-eye-slash" aria-hidden="true"></i></button>' +
-                    '<button type="button" class="ep-copy" data-action="copy-password" data-vault-id="' + vaultId + '" title="Salin Password"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
+                        '<span class="ep-label">Password</span>' +
+                        '<span class="ep-value masked" id="' + passwordId + '">••••••••</span>' +
+                        '<button type="button" class="ep-eye" data-action="toggle-password" data-vault-id="' + vaultId + '" title="Tampilkan password"><i class="bi bi-eye-slash" aria-hidden="true"></i></button>' +
+                        '<button type="button" class="ep-copy" data-action="copy-password" data-vault-id="' + vaultId + '" title="Salin Password"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
                     '</div>';
             }
 
-            if (emailHtml) {
-                emailHtml = '<div class="email-password-block">' + emailHtml + '</div>';
-            }
+            var emailHtml = epRowsHtml ? '<div class="email-password-block">' + epRowsHtml + '</div>' : '';
 
             return '<article class="vault-card ' + (vault.isPinned ? 'is-pinned' : '') + '" data-vault-id="' + vaultId + '" style="animation-delay: ' + (Math.min(index, 10) * 55) + 'ms">' +
                 '<div class="card-body-area">' +
@@ -3954,7 +3799,12 @@
 
             button.classList.remove('copy-failed');
             button.classList.add('copied');
-            button.innerHTML = '<i class="bi bi-check-lg" aria-hidden="true"></i><span>Tersalin!</span>';
+
+            if (button.classList.contains('ep-copy')) {
+                button.innerHTML = '<i class="bi bi-check-lg" aria-hidden="true"></i>';
+            } else {
+                button.innerHTML = '<i class="bi bi-check-lg" aria-hidden="true"></i><span>Tersalin!</span>';
+            }
             showToast('Tersalin ke clipboard');
 
             clearTimeout(button._copyTimer);
@@ -3985,6 +3835,10 @@
         dom.vaultContent.value = vault ? vault.content : '';
         dom.vaultEmail.value = vault ? (vault.email || '') : '';
         dom.vaultPassword.value = vault ? (vault.password || '') : '';
+        dom.vaultPassword.type = 'password';
+        if (dom.vaultPasswordEye) dom.vaultPasswordEye.className = 'bi bi-eye-slash';
+        if (dom.toggleVaultPassword) dom.toggleVaultPassword.setAttribute('aria-pressed', 'false');
+
         dom.vaultTitle.classList.remove('is-invalid');
         dom.vaultContent.classList.remove('is-invalid');
         dom.vaultEmail.classList.remove('is-invalid');
@@ -4236,7 +4090,6 @@
 
     function updateCustomColorPreviewText() {
         if (!dom.customColorPreviewText) return;
-
         var name = dom.categoryName ? dom.categoryName.value.trim() : '';
         dom.customColorPreviewText.textContent = name || 'Kategori Baru';
     }
@@ -4916,6 +4769,9 @@
         dom.restoreFileInput.addEventListener('change', handleRestoreFile);
     }
 
+    /* Fixed Audio System (No Infinite Recursion / No Lag) */
+    var availableMp3Src = null;
+
     function soundInitCtx() {
         if (soundCtx) return;
         try {
@@ -4927,97 +4783,111 @@
         }
     }
 
-    function soundCheckMp3() {
+    function testAudioFile(url) {
         return new Promise(function (resolve) {
-            // Coba pertama: bgm.mp3
             var audio = new Audio();
-            audio.src = 'bgm.mp3';
-            audio.preload = 'none';
-            // Daftar file yang dicek: mulai dari bgm.mp3, lalu file pelanggan
-            var testedFiles = ['bgm.mp3', '1 Minute Relaxing Music - Peaceful Ambient - Stress Relief - Nature Background - Meditation.mp3'];
-            var timedOut = false;
+            var done = false;
             var timer = setTimeout(function () {
-                timedOut = true;
-                resolve(false);
-            }, 1500);
+                if (!done) {
+                    done = true;
+                    resolve(false);
+                }
+            }, 1200);
+
             audio.addEventListener('canplaythrough', function () {
-                if (!timedOut) { clearTimeout(timer); resolve(true); }
+                if (!done) {
+                    done = true;
+                    clearTimeout(timer);
+                    resolve(true);
+                }
             }, { once: true });
+
             audio.addEventListener('error', function () {
-                if (!timedOut) { clearTimeout(timer); resolve(false); }
+                if (!done) {
+                    done = true;
+                    clearTimeout(timer);
+                    resolve(false);
+                }
             }, { once: true });
-            // Jika bgm.mp3 gagal, coba file berikutnya
-            tryNextFile();
+
+            audio.preload = 'metadata';
+            audio.src = url;
         });
-
-        function tryNextFile() {
-            // Ambil nama file kedua dari array (nama yang diinginkan pengguna)
-            var nextFile = testedFiles.length > 1 ? testedFiles[1] : null;
-            if (!nextFile) { resolve(false); return; }
-
-            var audio = new Audio();
-            // URL-encode filename dengan spasi menjadi %20
-            audio.src = encodeURIComponent(nextFile).replace(/%20/gi, '+');
-            audio.preload = 'none';
-            var timedOut = false;
-            var timer = setTimeout(function () {
-                timedOut = true;
-                resolve(false);
-            }, 1500);
-            audio.addEventListener('canplaythrough', function () {
-                if (!timedOut) { clearTimeout(timer); resolve(true); }
-            }, { once: true });
-            audio.addEventListener('error', function () {
-                if (!timedOut) { clearTimeout(timer); resolve(false); }
-            }, { once: true });
-            // Cek apah masih ada file selanjutnya (tidak ada, jadi selesai)
-            tryNextFile();
-        }
     }
 
-    function soundStartMp3() {
-        soundBgmAudio = new Audio('bgm.mp3');
+    async function soundCheckMp3() {
+        if (availableMp3Src) return availableMp3Src;
+
+        var candidates = [
+            'bgm.mp3',
+            encodeURIComponent('1 Minute Relaxing Music - Peaceful Ambient - Stress Relief - Nature Background - Meditation.mp3')
+        ];
+
+        for (var i = 0; i < candidates.length; i++) {
+            var ok = await testAudioFile(candidates[i]);
+            if (ok) {
+                availableMp3Src = candidates[i];
+                return availableMp3Src;
+            }
+        }
+        return null;
+    }
+
+    function soundStartMp3(src) {
+        soundBgmAudio = new Audio(src);
         soundBgmAudio.loop = true;
         soundBgmAudio.volume = 0;
         soundUsingMp3 = true;
-        soundBgmAudio.play().catch(function (error) {
+        soundBgmAudio.play().then(function () {
+            soundFadeIn();
+        }).catch(function (error) {
             console.warn('BGM MP3 play failed, fallback to Web Audio.', error);
             soundStopMp3();
             soundStartWebAudio();
         });
-        soundFadeIn();
     }
 
     function soundStopMp3() {
+        if (soundFadeTimer) {
+            clearInterval(soundFadeTimer);
+            soundFadeTimer = null;
+        }
         if (soundBgmAudio) {
             try { soundBgmAudio.pause(); } catch (error) {}
             soundBgmAudio.src = '';
             soundBgmAudio = null;
         }
         soundUsingMp3 = false;
-        soundFadeOut();
     }
 
     function soundStartWebAudio() {
         soundInitCtx();
         if (!soundCtx) return;
+        if (soundCtx.state === 'suspended') {
+            soundCtx.resume();
+        }
         try {
             soundGain = soundCtx.createGain();
             soundGain.gain.setValueAtTime(0, soundCtx.currentTime);
             soundGain.connect(soundCtx.destination);
             var baseFreq = 110;
+
             soundOsc1 = soundCtx.createOscillator();
             soundOsc1.type = 'sine';
             soundOsc1.frequency.setValueAtTime(baseFreq, soundCtx.currentTime);
+
             soundOsc2 = soundCtx.createOscillator();
             soundOsc2.type = 'sine';
             soundOsc2.frequency.setValueAtTime(baseFreq * 1.5, soundCtx.currentTime);
+
             soundOsc3 = soundCtx.createOscillator();
             soundOsc3.type = 'sine';
             soundOsc3.frequency.setValueAtTime(baseFreq * 2, soundCtx.currentTime);
+
             soundOsc1.connect(soundGain);
             soundOsc2.connect(soundGain);
             soundOsc3.connect(soundGain);
+
             soundOsc1.start();
             soundOsc2.start();
             soundOsc3.start();
@@ -5028,106 +4898,86 @@
     }
 
     function soundFadeIn() {
-        if (soundFadeTimer) clearTimeout(soundFadeTimer);
+        if (soundFadeTimer) {
+            clearInterval(soundFadeTimer);
+            soundFadeTimer = null;
+        }
         var targetGain = 0.12;
-        var start = soundCtx ? soundCtx.currentTime : 0;
-        if (soundGain) {
+        if (soundGain && soundCtx) {
+            var start = soundCtx.currentTime;
             soundGain.gain.cancelScheduledValues(start);
             soundGain.gain.setValueAtTime(soundGain.gain.value, start);
-            soundGain.gain.linearRampToValueAtTime(targetGain, start + 3);
+            soundGain.gain.linearRampToValueAtTime(targetGain, start + 2.5);
         }
-        if (!soundUsingMp3 && soundBgmAudio) {
+        if (soundUsingMp3 && soundBgmAudio) {
             soundBgmAudio.volume = 0;
-            var steps = 30;
+            var steps = 25;
             var step = targetGain / steps;
-            var interval = 100 / steps;
             var i = 0;
-            var fadeInt = setInterval(function () {
+            soundFadeTimer = setInterval(function () {
+                if (!soundBgmAudio || !soundEnabled) {
+                    clearInterval(soundFadeTimer);
+                    soundFadeTimer = null;
+                    return;
+                }
                 i++;
                 soundBgmAudio.volume = Math.min(i * step, targetGain);
-                if (i >= steps) clearInterval(fadeInt);
-            }, interval);
+                if (i >= steps) {
+                    clearInterval(soundFadeTimer);
+                    soundFadeTimer = null;
+                }
+            }, 80);
         }
     }
-
-    function soundFadeOut() {
-        if (soundFadeTimer) clearTimeout(soundFadeTimer);
-        var start = soundCtx ? soundCtx.currentTime : 0;
-        if (soundGain) {
-            soundGain.gain.cancelScheduledValues(start);
-            soundGain.gain.linearRampToValueAtTime(0, start + 2);
-        }
-        if (soundBgmAudio) {
-            var steps = 30;
-            var startVol = soundBgmAudio.volume;
-            var step = startVol / steps;
-            var interval = 80 / steps;
-            var i = 0;
-            var fadeInt = setInterval(function () {
-                i++;
-                soundBgmAudio.volume = Math.max(startVol - i * step, 0);
-                if (i >= steps) clearInterval(fadeInt);
-            }, interval);
-        }
-    }
-
-    // Flag untuk of musik dimulai via user interaction
-    var musicInitiated = false;
 
     function soundStart() {
         if (soundEnabled) return;
         soundEnabled = true;
         if (dom.soundPill) dom.soundPill.classList.add('active');
         if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'none';
-        if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'block';
+        if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'grid';
 
-        // Cek apakah sudah diizinkan autoplay di browser ini
-        if (musicInitiated) {
-            soundCheckMp3().then(function (hasMp3) {
-                if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); }
-            });
-        } else {
-            // Belum diizinkan, tunggu user interaction pertama
-            musicInitiated = true;
-            // Daftar event listener sekali saja di document
-            var onceHandler = function() {
-                document.removeEventListener('click', onceHandler);
-                document.removeEventListener('touchstart', onceHandler);
-                // Setelah user interaksi, coba mulai musik
-                soundCheckMp3().then(function (hasMp3) {
-                    if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); });
-                });
-            };
-            document.addEventListener('click', onceHandler);
-            document.addEventListener('touchstart', onceHandler);
-        }
+        soundCheckMp3().then(function (mp3Src) {
+            if (!soundEnabled) return;
+            if (mp3Src) {
+                soundStartMp3(mp3Src);
+            } else {
+                soundStartWebAudio();
+            }
+        });
     }
 
     function soundStop() {
         if (!soundEnabled) return;
         soundEnabled = false;
         if (dom.soundPill) dom.soundPill.classList.remove('active');
-        if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'block';
+        if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'grid';
         if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'none';
+
         if (soundUsingMp3) {
             soundStopMp3();
-        } else {
-            soundFadeOut();
-            if (soundCtx) {
-                try {
-                    [soundOsc1, soundOsc2, soundOsc3].forEach(function (osc) {
-                        if (osc) { try { osc.stop(); } catch (error) {} try { osc.disconnect(); } catch (error) {} }
-                    });
-                } catch (error) {}
-                soundOsc1 = null; soundOsc2 = null; soundOsc3 = null;
-                try { soundCtx.close(); } catch (error) {}
-                soundCtx = null; soundGain = null;
-            }
+        }
+        if (soundCtx) {
+            try {
+                [soundOsc1, soundOsc2, soundOsc3].forEach(function (osc) {
+                    if (osc) {
+                        try { osc.stop(); } catch (e) {}
+                        try { osc.disconnect(); } catch (e) {}
+                    }
+                });
+            } catch (error) {}
+            soundOsc1 = null;
+            soundOsc2 = null;
+            soundOsc3 = null;
+            try { soundCtx.close(); } catch (error) {}
+            soundCtx = null;
+            soundGain = null;
         }
     }
 
     function soundToggle() {
-        if (soundEnabled) soundStop(); else soundStart();
+        if (soundEnabled) soundStop();
+        else soundStart();
     }
 
     function bindSoundControls() {
@@ -5164,7 +5014,6 @@
 
     init();
 })();
-
     </script>
 </body>
 </html>
