@@ -2725,14 +2725,10 @@
                     </button>
 
                     <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <!-- Tombol Sound (desain kotak solid, selalu muncul di HP) -->
+                        <!-- Tombol Sound -->
                     <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
-                        <span class="sound-icon sound-off" id="soundOffIcon" aria-hidden="true" style="width:32px;height:32px;background:var(--muted);border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text);font-size:16px;">
-                            M
-                        </span>
-                        <span class="sound-icon sound-on" id="soundOnIcon" aria-hidden="true" style="width:32px;height:32px;background:var(--primary);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;display:none;">
-                            S
-                        </span>
+                        <i class="bi bi-volume-mute" id="soundOffIcon" aria-hidden="true" style="font-size:18px;color:var(--muted);width:24px;height:24px;display:block;"></i>
+                        <i class="bi bi-volume-up" id="soundOnIcon" aria-hidden="true" style="font-size:18px;color:var(--primary);width:24px;height:24px;display:none;"></i>
                     </button>
                     </button>
 
@@ -5075,15 +5071,36 @@
         }
     }
 
+    // Flag untuk of musik dimulai via user interaction
+    var musicInitiated = false;
+
     function soundStart() {
         if (soundEnabled) return;
         soundEnabled = true;
         if (dom.soundPill) dom.soundPill.classList.add('active');
         if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'none';
         if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'block';
-        soundCheckMp3().then(function (hasMp3) {
-            if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); }
-        });
+
+        // Cek apakah sudah diizinkan autoplay di browser ini
+        if (musicInitiated) {
+            soundCheckMp3().then(function (hasMp3) {
+                if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); }
+            });
+        } else {
+            // Belum diizinkan, tunggu user interaction pertama
+            musicInitiated = true;
+            // Daftar event listener sekali saja di document
+            var onceHandler = function() {
+                document.removeEventListener('click', onceHandler);
+                document.removeEventListener('touchstart', onceHandler);
+                // Setelah user interaksi, coba mulai musik
+                soundCheckMp3().then(function (hasMp3) {
+                    if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); });
+                });
+            };
+            document.addEventListener('click', onceHandler);
+            document.addEventListener('touchstart', onceHandler);
+        }
     }
 
     function soundStop() {
