@@ -339,6 +339,68 @@
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4);
         }
 
+        /* Sound Pill Toggle */
+        .sound-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            padding: 3.5px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: var(--pill-bg);
+            backdrop-filter: blur(8px);
+            cursor: pointer;
+            transition: transform 0.16s ease;
+            position: relative;
+            overflow: visible;
+        }
+
+        .sound-pill:active {
+            transform: scale(0.92);
+        }
+
+        .sound-pill .sound-icon {
+            width: 24px;
+            height: 24px;
+            display: grid;
+            place-items: center;
+        }
+
+        .sound-pill svg {
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+        }
+
+        .sound-pill .sound-on svg {
+            animation: soundPulse 2.5s ease-in-out infinite;
+        }
+
+        @keyframes soundPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.05); opacity: 0.85; }
+        }
+
+        .sound-pill .sound-wave {
+            position: absolute;
+            inset: -4px;
+            border-radius: 999px;
+            background: conic-gradient(from 90deg, transparent 0%, rgba(26, 86, 219, 0.35) 25%, transparent 50%, rgba(26, 86, 219, 0.35) 75%, transparent 100%);
+            mask: radial-gradient(circle, transparent 60%, black 65%);
+            -webkit-mask: radial-gradient(circle, transparent 60%, black 65%);
+            animation: soundRotate 3s linear infinite;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+
+        .sound-pill.active .sound-wave {
+            opacity: 1;
+        }
+
+        @keyframes soundRotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
         .logout-form {
             display: flex;
             margin: 0;
@@ -2662,6 +2724,25 @@
                         <span class="pill-dot dot-moon"><i class="bi bi-moon-fill" aria-hidden="true"></i></span>
                     </button>
 
+                    <button type="button" class="sound-pill" id="soundPill" data-sound-toggle aria-label="Musik latar" title="Musik latar">
+                        <span class="sound-icon sound-off" id="soundOffIcon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="18" height="18">
+                                <path d="M11 5L6 8v8l5 3V5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="1" x2="23" y1="12" y2="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                        <span class="sound-icon sound-on" id="soundOnIcon" aria-hidden="true" style="display:none">
+                            <svg viewBox="0 0 24 24" width="18" height="18">
+                                <path d="M11 5L6 8v8l5 3V5z" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                <line x1="1" x2="23" y1="12" y2="12" fill="none" stroke="#1a56db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </span>
+                    </button>
+
                     <div class="dropdown header-menu">
                         <button type="button" class="logout-btn" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menu vault" title="Menu vault">
                             <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
@@ -3445,7 +3526,11 @@
         restoreBackupBtn: byId('restoreBackupBtn'),
         restoreFileInput: byId('restoreFileInput'),
         lockVaultBtn: byId('lockVaultBtn'),
-        themeToggles: Array.prototype.slice.call(document.querySelectorAll('[data-theme-toggle]'))
+        themeToggles: Array.prototype.slice.call(document.querySelectorAll('[data-theme-toggle]')),
+        soundToggle: byId('soundToggle') ? byId('soundToggle') : null,
+        soundOnIcon: byId('soundOnIcon') ? byId('soundOnIcon') : null,
+        soundOffIcon: byId('soundOffIcon') ? byId('soundOffIcon') : null,
+        soundPill: byId('soundPill') ? byId('soundPill') : null
     };
 
     var state = loadState();
@@ -3464,6 +3549,17 @@
     var modalSearchFocusTimer;
     var toastTimer;
     var copyOriginals = new WeakMap();
+
+    /* Sound / BGM state */
+    var soundEnabled = false;
+    var soundCtx = null;
+    var soundGain = null;
+    var soundOsc1 = null;
+    var soundOsc2 = null;
+    var soundOsc3 = null;
+    var soundBgmAudio = null;
+    var soundUsingMp3 = false;
+    var soundFadeTimer = null;
 
     function isUnlocked() {
         try {
@@ -4831,6 +4927,179 @@
         dom.restoreFileInput.addEventListener('change', handleRestoreFile);
     }
 
+    function soundInitCtx() {
+        if (soundCtx) return;
+        try {
+            var AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return;
+            soundCtx = new AudioContext();
+        } catch (error) {
+            console.warn('Web Audio API not available.', error);
+        }
+    }
+
+    function soundCheckMp3() {
+        return new Promise(function (resolve) {
+            var audio = new Audio();
+            audio.src = 'bgm.mp3';
+            audio.preload = 'none';
+            var timedOut = false;
+            var timer = setTimeout(function () {
+                timedOut = true;
+                resolve(false);
+            }, 1500);
+            audio.addEventListener('canplaythrough', function () {
+                if (!timedOut) { clearTimeout(timer); resolve(true); }
+            }, { once: true });
+            audio.addEventListener('error', function () {
+                if (!timedOut) { clearTimeout(timer); resolve(false); }
+            }, { once: true });
+        });
+    }
+
+    function soundStartMp3() {
+        soundBgmAudio = new Audio('bgm.mp3');
+        soundBgmAudio.loop = true;
+        soundBgmAudio.volume = 0;
+        soundUsingMp3 = true;
+        soundBgmAudio.play().catch(function (error) {
+            console.warn('BGM MP3 play failed, fallback to Web Audio.', error);
+            soundStopMp3();
+            soundStartWebAudio();
+        });
+        soundFadeIn();
+    }
+
+    function soundStopMp3() {
+        if (soundBgmAudio) {
+            try { soundBgmAudio.pause(); } catch (error) {}
+            soundBgmAudio.src = '';
+            soundBgmAudio = null;
+        }
+        soundUsingMp3 = false;
+        soundFadeOut();
+    }
+
+    function soundStartWebAudio() {
+        soundInitCtx();
+        if (!soundCtx) return;
+        try {
+            soundGain = soundCtx.createGain();
+            soundGain.gain.setValueAtTime(0, soundCtx.currentTime);
+            soundGain.connect(soundCtx.destination);
+            var baseFreq = 110;
+            soundOsc1 = soundCtx.createOscillator();
+            soundOsc1.type = 'sine';
+            soundOsc1.frequency.setValueAtTime(baseFreq, soundCtx.currentTime);
+            soundOsc2 = soundCtx.createOscillator();
+            soundOsc2.type = 'sine';
+            soundOsc2.frequency.setValueAtTime(baseFreq * 1.5, soundCtx.currentTime);
+            soundOsc3 = soundCtx.createOscillator();
+            soundOsc3.type = 'sine';
+            soundOsc3.frequency.setValueAtTime(baseFreq * 2, soundCtx.currentTime);
+            soundOsc1.connect(soundGain);
+            soundOsc2.connect(soundGain);
+            soundOsc3.connect(soundGain);
+            soundOsc1.start();
+            soundOsc2.start();
+            soundOsc3.start();
+            soundFadeIn();
+        } catch (error) {
+            console.warn('Web Audio start failed.', error);
+        }
+    }
+
+    function soundFadeIn() {
+        if (soundFadeTimer) clearTimeout(soundFadeTimer);
+        var targetGain = 0.12;
+        var start = soundCtx ? soundCtx.currentTime : 0;
+        if (soundGain) {
+            soundGain.gain.cancelScheduledValues(start);
+            soundGain.gain.setValueAtTime(soundGain.gain.value, start);
+            soundGain.gain.linearRampToValueAtTime(targetGain, start + 3);
+        }
+        if (!soundUsingMp3 && soundBgmAudio) {
+            soundBgmAudio.volume = 0;
+            var steps = 30;
+            var step = targetGain / steps;
+            var interval = 100 / steps;
+            var i = 0;
+            var fadeInt = setInterval(function () {
+                i++;
+                soundBgmAudio.volume = Math.min(i * step, targetGain);
+                if (i >= steps) clearInterval(fadeInt);
+            }, interval);
+        }
+    }
+
+    function soundFadeOut() {
+        if (soundFadeTimer) clearTimeout(soundFadeTimer);
+        var start = soundCtx ? soundCtx.currentTime : 0;
+        if (soundGain) {
+            soundGain.gain.cancelScheduledValues(start);
+            soundGain.gain.linearRampToValueAtTime(0, start + 2);
+        }
+        if (soundBgmAudio) {
+            var steps = 30;
+            var startVol = soundBgmAudio.volume;
+            var step = startVol / steps;
+            var interval = 80 / steps;
+            var i = 0;
+            var fadeInt = setInterval(function () {
+                i++;
+                soundBgmAudio.volume = Math.max(startVol - i * step, 0);
+                if (i >= steps) clearInterval(fadeInt);
+            }, interval);
+        }
+    }
+
+    function soundStart() {
+        if (soundEnabled) return;
+        soundEnabled = true;
+        if (dom.soundPill) dom.soundPill.classList.add('active');
+        if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'none';
+        if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'block';
+        soundCheckMp3().then(function (hasMp3) {
+            if (hasMp3) { soundStartMp3(); } else { soundStartWebAudio(); }
+        });
+    }
+
+    function soundStop() {
+        if (!soundEnabled) return;
+        soundEnabled = false;
+        if (dom.soundPill) dom.soundPill.classList.remove('active');
+        if (dom.soundOffIcon) dom.soundOffIcon.style.display = 'block';
+        if (dom.soundOnIcon) dom.soundOnIcon.style.display = 'none';
+        if (soundUsingMp3) {
+            soundStopMp3();
+        } else {
+            soundFadeOut();
+            if (soundCtx) {
+                try {
+                    [soundOsc1, soundOsc2, soundOsc3].forEach(function (osc) {
+                        if (osc) { try { osc.stop(); } catch (error) {} try { osc.disconnect(); } catch (error) {} }
+                    });
+                } catch (error) {}
+                soundOsc1 = null; soundOsc2 = null; soundOsc3 = null;
+                try { soundCtx.close(); } catch (error) {}
+                soundCtx = null; soundGain = null;
+            }
+        }
+    }
+
+    function soundToggle() {
+        if (soundEnabled) soundStop(); else soundStart();
+    }
+
+    function bindSoundControls() {
+        if (!dom.soundPill) return;
+        dom.soundPill.addEventListener('click', function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            soundToggle();
+        });
+    }
+
     function init() {
         applyTheme(currentTheme);
         bindThemeToggles();
@@ -4842,6 +5111,7 @@
         bindCustomColorPicker();
         bindDetailModal();
         bindBackupControls();
+        bindSoundControls();
         initializeCustomColorPicker();
         updateGreeting();
         renderSearchReset();
