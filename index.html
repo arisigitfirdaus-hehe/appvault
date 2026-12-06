@@ -201,7 +201,7 @@
         .app-header {
             position: sticky;
             top: 0;
-            z-index: 1050;
+            z-index: 1020;
             padding: calc(16px + env(safe-area-inset-top)) 18px 12px;
             background: transparent;
             transition: background-color 0.28s ease, backdrop-filter 0.28s ease, box-shadow 0.28s ease;
@@ -216,7 +216,7 @@
 
         .header-top {
             position: relative;
-            z-index: 2;
+            z-index: 1030;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -283,17 +283,19 @@
             flex-shrink: 0;
             align-items: center;
             gap: 8px;
-            z-index: 1060;
+            z-index: 1040;
             position: relative;
+            overflow: visible;
         }
 
         .header-menu {
-            z-index: 1070;
+            z-index: 1040;
             position: relative;
+            overflow: visible;
         }
 
         .header-dropdown {
-            z-index: 1080;
+            z-index: 1050;
         }
 
         /* Theme Pill Toggle */
@@ -373,7 +375,7 @@
         /* Greeting (2-line bold style matching reference) */
         .greeting-wrap {
             position: relative;
-            z-index: 2;
+            z-index: 1010;
             margin-top: 18px;
         }
 
@@ -389,7 +391,7 @@
         /* Elevated White Search Pill */
         .search-form {
             position: relative;
-            z-index: 2;
+            z-index: 1010;
             margin-top: 18px;
         }
 
@@ -459,7 +461,7 @@
         /* Horizontal Category Chips */
         .chips {
             position: relative;
-            z-index: 2;
+            z-index: 1010;
             display: flex;
             gap: 8px;
             margin: 14px -18px 0;
@@ -1035,6 +1037,19 @@
             background: var(--card);
             color: var(--text);
             box-shadow: 0 -20px 50px -15px rgba(15, 45, 115, 0.22);
+            z-index: 1060;
+        }
+
+        .modal {
+            z-index: 1060;
+        }
+
+        .modal-backdrop {
+            z-index: 1055;
+        }
+
+        .offcanvas-backdrop {
+            z-index: 1055;
         }
 
         .offcanvas-body {
