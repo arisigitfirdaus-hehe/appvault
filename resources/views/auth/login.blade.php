@@ -28,11 +28,23 @@
     <style>
         :root {
             color-scheme: light;
-            --bg-base: #f8fbff;
-            --sky-top: rgba(125, 198, 255, 0.42);
-            --sky-bottom: rgba(165, 195, 255, 0.36);
-            --wave-1: rgba(59, 130, 246, 0.14);
-            --wave-2: rgba(99, 102, 241, 0.11);
+            --bg-base: #f6faff;
+            --sky-top: rgba(147, 197, 253, 0.50);
+            --sky-bottom: rgba(165, 195, 255, 0.34);
+            --sky-glow-a: rgba(125, 198, 255, 0.58);
+            --sky-glow-b: rgba(129, 140, 248, 0.30);
+            --sky-glow-c: rgba(255, 255, 255, 0.88);
+            --cloud-tint: rgba(255, 255, 255, 0.74);
+            --cloud-tint-2: rgba(219, 239, 255, 0.58);
+            --wave-back-a: rgba(147, 197, 253, 0.62);
+            --wave-back-b: rgba(224, 242, 254, 0.12);
+            --wave-mid-a: rgba(99, 102, 241, 0.17);
+            --wave-mid-b: rgba(191, 219, 254, 0.10);
+            --wave-front-a: rgba(255, 255, 255, 0.72);
+            --wave-front-b: rgba(255, 255, 255, 0.03);
+            --sparkle-color: rgba(255, 255, 255, 0.96);
+            --sparkle-glow: rgba(147, 197, 253, 0.92);
+            --logo-halo: rgba(56, 189, 248, 0.42);
             --badge-bg: #a3c7ff;
             --badge-icon: #0d47d9;
             --text-main: #091534;
@@ -52,11 +64,23 @@
 
         html[data-theme="dark"] {
             color-scheme: dark;
-            --bg-base: #070d1c;
-            --sky-top: rgba(37, 99, 235, 0.28);
-            --sky-bottom: rgba(79, 70, 229, 0.24);
-            --wave-1: rgba(59, 130, 246, 0.16);
-            --wave-2: rgba(129, 140, 248, 0.12);
+            --bg-base: #050b18;
+            --sky-top: rgba(37, 99, 235, 0.30);
+            --sky-bottom: rgba(79, 70, 229, 0.22);
+            --sky-glow-a: rgba(37, 99, 235, 0.42);
+            --sky-glow-b: rgba(99, 102, 241, 0.34);
+            --sky-glow-c: rgba(56, 189, 248, 0.15);
+            --cloud-tint: rgba(59, 130, 246, 0.16);
+            --cloud-tint-2: rgba(30, 64, 175, 0.20);
+            --wave-back-a: rgba(30, 64, 175, 0.55);
+            --wave-back-b: rgba(7, 13, 28, 0.05);
+            --wave-mid-a: rgba(79, 70, 229, 0.36);
+            --wave-mid-b: rgba(2, 6, 23, 0.04);
+            --wave-front-a: rgba(96, 165, 250, 0.16);
+            --wave-front-b: rgba(2, 6, 23, 0.00);
+            --sparkle-color: rgba(219, 234, 254, 0.95);
+            --sparkle-glow: rgba(96, 165, 250, 0.95);
+            --logo-halo: rgba(59, 130, 246, 0.42);
             --badge-bg: rgba(59, 130, 246, 0.25);
             --badge-icon: #60a5fa;
             --text-main: #f1f5f9;
@@ -86,13 +110,14 @@
         }
 
         body {
+            position: relative;
             min-height: 100dvh;
             font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
             color: var(--text-main);
             background-color: var(--bg-base);
             background-image:
-                radial-gradient(120% 55% at 20% 0%, var(--sky-top), transparent 65%),
-                radial-gradient(110% 55% at 85% 100%, var(--sky-bottom), transparent 68%);
+                radial-gradient(130% 72% at 50% -15%, var(--sky-top), transparent 62%),
+                radial-gradient(110% 60% at 88% 105%, var(--sky-bottom), transparent 68%);
             display: flex;
             justify-content: center;
             overflow-x: hidden;
@@ -102,6 +127,7 @@
 
         .mobile-stage {
             position: relative;
+            z-index: 1;
             width: 100%;
             max-width: 440px;
             min-height: 100dvh;
@@ -112,36 +138,174 @@
             overflow: hidden;
         }
 
-        /* Top Wave Ribbons */
-        .wave-ribbons {
-            position: absolute;
+        /* Full-viewport sky, waves, clouds and sparkles */
+        .sky-atmosphere {
+            position: fixed;
             top: 0;
-            left: -10%;
-            width: 120%;
-            height: 230px;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
             pointer-events: none;
             z-index: 0;
         }
 
-        .wave-ribbons svg {
+        .ambient-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(6px);
+            animation: glowPulse 11s ease-in-out infinite alternate;
+            will-change: transform, opacity;
+        }
+
+        .glow-left {
+            top: -18vw;
+            left: -14vw;
+            width: min(58vw, 620px);
+            height: min(58vw, 620px);
+            background: radial-gradient(circle, var(--sky-glow-a) 0%, transparent 68%);
+        }
+
+        .glow-right {
+            top: -15vw;
+            right: -16vw;
+            width: min(55vw, 580px);
+            height: min(55vw, 580px);
+            background: radial-gradient(circle, var(--sky-glow-b) 0%, transparent 68%);
+            animation-delay: -3.5s;
+        }
+
+        .glow-center {
+            top: 15%;
+            left: 0;
+            right: 0;
+            width: min(70vw, 700px);
+            height: min(70vw, 700px);
+            margin: 0 auto;
+            opacity: 0.78;
+            background: radial-gradient(circle, var(--sky-glow-c) 0%, transparent 70%);
+            animation-delay: -6s;
+        }
+
+        .soft-cloud {
+            position: absolute;
+            height: clamp(90px, 18vw, 180px);
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, var(--cloud-tint) 0%, transparent 72%);
+            filter: blur(16px);
+            opacity: 0.82;
+            animation: cloudDrift 22s ease-in-out infinite alternate;
+            will-change: transform, opacity;
+        }
+
+        .cloud-left {
+            top: 2%;
+            left: -6%;
+            width: min(68vw, 640px);
+        }
+
+        .cloud-right {
+            top: 12%;
+            right: -10%;
+            width: min(58vw, 540px);
+            background: radial-gradient(ellipse at center, var(--cloud-tint-2) 0%, transparent 72%);
+            animation-delay: -8s;
+        }
+
+        .cloud-mid {
+            top: 30%;
+            left: 12%;
+            right: 12%;
+            height: clamp(70px, 12vw, 130px);
+            background: radial-gradient(ellipse at center, var(--cloud-tint-2) 0%, transparent 75%);
+            opacity: 0.62;
+            animation-delay: -14s;
+        }
+
+        .sky-waves {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            width: 100vw;
+            height: clamp(280px, 62vh, 640px);
+        }
+
+        .wave-layer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
             width: 100%;
             height: 100%;
             display: block;
+            transform-origin: 50% 0;
+            will-change: transform;
         }
 
-        .wave-path-1 {
-            fill: var(--wave-1);
-            animation: waveDrift 9s ease-in-out infinite alternate;
+        .wave-back {
+            animation: waveSway 16s ease-in-out infinite alternate;
         }
 
-        .wave-path-2 {
-            fill: var(--wave-2);
-            animation: waveDrift 12s ease-in-out infinite alternate-reverse;
+        .wave-mid {
+            animation: waveSway 22s ease-in-out infinite alternate-reverse;
         }
 
-        @keyframes waveDrift {
-            from { transform: translateX(-14px) scaleY(1); }
-            to { transform: translateX(14px) scaleY(1.05); }
+        .wave-front {
+            animation: waveSway 28s ease-in-out infinite alternate;
+        }
+
+        .wave-stop-back-a { stop-color: var(--wave-back-a); }
+        .wave-stop-back-b { stop-color: var(--wave-back-b); }
+        .wave-stop-mid-a { stop-color: var(--wave-mid-a); }
+        .wave-stop-mid-b { stop-color: var(--wave-mid-b); }
+        .wave-stop-front-a { stop-color: var(--wave-front-a); }
+        .wave-stop-front-b { stop-color: var(--wave-front-b); }
+
+        .sparkle-layer {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+        }
+
+        .sparkle {
+            position: absolute;
+            top: var(--y);
+            left: var(--x);
+            width: var(--s, 3px);
+            height: var(--s, 3px);
+            border-radius: 50%;
+            background: var(--sparkle-color);
+            box-shadow: 0 0 6px 1px var(--sparkle-glow);
+            opacity: 0.35;
+            animation: twinkle var(--d, 5s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+        }
+
+        @keyframes waveSway {
+            from { transform: translate3d(-1.5%, 0, 0) scaleX(1.04) scaleY(0.98); }
+            to { transform: translate3d(1.5%, 0, 0) scaleX(1.04) scaleY(1.05); }
+        }
+
+        @keyframes glowPulse {
+            from { opacity: 0.5; transform: translate3d(0, 0, 0) scale(0.92); }
+            to { opacity: 0.95; transform: translate3d(0, 14px, 0) scale(1.06); }
+        }
+
+        @keyframes cloudDrift {
+            from { opacity: 0.55; transform: translate3d(-12px, 0, 0) scale(0.98); }
+            to { opacity: 0.9; transform: translate3d(18px, 10px, 0) scale(1.04); }
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.15; transform: scale(0.7); }
+            50% { opacity: 1; transform: scale(1.2); }
         }
 
         /* Top Bar Theme Pill Switch */
@@ -202,6 +366,26 @@
             margin: auto 0;
             padding: 20px 8px;
             animation: heroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+        }
+
+        .hero-brand::before {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: min(70vw, 320px);
+            height: min(70vw, 320px);
+            transform: translateX(-50%);
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--logo-halo) 0%, transparent 66%);
+            filter: blur(8px);
+            z-index: -1;
+            animation: logoHalo 7s ease-in-out infinite;
+        }
+
+        @keyframes logoHalo {
+            0%, 100% { opacity: 0.5; transform: translateX(-50%) scale(0.9); }
+            50% { opacity: 1; transform: translateX(-50%) scale(1.08); }
         }
 
         .lock-squircle {
@@ -383,18 +567,125 @@
             from { opacity: 0; transform: translateY(24px); }
             to { opacity: 1; transform: translateY(0); }
         }
+
+        @media (max-width: 480px) {
+            .sky-waves {
+                height: clamp(240px, 56vh, 460px);
+            }
+
+            .glow-left {
+                top: -120px;
+                left: -34vw;
+                width: 78vw;
+                height: 78vw;
+            }
+
+            .glow-right {
+                top: -80px;
+                right: -36vw;
+                width: 70vw;
+                height: 70vw;
+            }
+
+            .glow-center {
+                top: 17%;
+                width: 92vw;
+                height: 92vw;
+            }
+
+            .cloud-left {
+                left: -18%;
+                width: 88vw;
+            }
+
+            .cloud-right {
+                right: -22%;
+                width: 80vw;
+            }
+
+            .cloud-mid {
+                left: 4%;
+                right: 4%;
+            }
+
+            .sparkle:nth-child(n + 11) {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .ambient-glow,
+            .soft-cloud,
+            .wave-layer,
+            .sparkle,
+            .lock-squircle,
+            .hero-brand,
+            .hero-brand::before,
+            .vault-dock {
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body>
-    <div class="mobile-stage">
-        <!-- Decorative Top Waves -->
-        <div class="wave-ribbons" aria-hidden="true">
-            <svg viewBox="0 0 500 220" preserveAspectRatio="none">
-                <path class="wave-path-1" d="M0,0 L500,0 L500,115 C385,155 260,65 130,115 C65,140 25,135 0,125 Z"></path>
-                <path class="wave-path-2" d="M0,0 L500,0 L500,85 C360,135 235,35 105,95 C45,122 18,118 0,108 Z"></path>
+    <div class="sky-atmosphere" aria-hidden="true">
+        <div class="ambient-glow glow-left"></div>
+        <div class="ambient-glow glow-right"></div>
+        <div class="ambient-glow glow-center"></div>
+
+        <div class="soft-cloud cloud-left"></div>
+        <div class="soft-cloud cloud-right"></div>
+        <div class="soft-cloud cloud-mid"></div>
+
+        <div class="sky-waves">
+            <svg class="wave-layer wave-back" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="loginWaveBack" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" class="wave-stop-back-a"></stop>
+                        <stop offset="100%" class="wave-stop-back-b"></stop>
+                    </linearGradient>
+                </defs>
+                <path d="M0,0 H1440 V310 C1260,410 1100,210 880,300 C680,382 510,230 300,318 C185,365 80,340 0,318 Z" fill="url(#loginWaveBack)"></path>
+            </svg>
+
+            <svg class="wave-layer wave-mid" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="loginWaveMid" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" class="wave-stop-mid-a"></stop>
+                        <stop offset="100%" class="wave-stop-mid-b"></stop>
+                    </linearGradient>
+                </defs>
+                <path d="M0,0 H1440 V190 C1310,305 1120,130 900,215 C690,295 515,145 305,228 C190,275 75,255 0,238 Z" fill="url(#loginWaveMid)"></path>
+            </svg>
+
+            <svg class="wave-layer wave-front" viewBox="0 0 1440 560" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                    <linearGradient id="loginWaveFront" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" class="wave-stop-front-a"></stop>
+                        <stop offset="100%" class="wave-stop-front-b"></stop>
+                    </linearGradient>
+                </defs>
+                <path d="M0,0 H1440 V100 C1310,205 1130,70 920,140 C730,202 550,65 345,132 C215,175 85,160 0,146 Z" fill="url(#loginWaveFront)"></path>
             </svg>
         </div>
 
+        <div class="sparkle-layer">
+            <span class="sparkle" style="--x: 7%; --y: 10%; --s: 3px; --d: 4.5s; --delay: 0.1s"></span>
+            <span class="sparkle" style="--x: 18%; --y: 23%; --s: 2px; --d: 5.4s; --delay: 0.8s"></span>
+            <span class="sparkle" style="--x: 30%; --y: 8%; --s: 4px; --d: 6.2s; --delay: 0.4s"></span>
+            <span class="sparkle" style="--x: 43%; --y: 17%; --s: 2px; --d: 4.8s; --delay: 1.3s"></span>
+            <span class="sparkle" style="--x: 58%; --y: 7%; --s: 3px; --d: 5.7s; --delay: 0.9s"></span>
+            <span class="sparkle" style="--x: 70%; --y: 20%; --s: 2px; --d: 4.2s; --delay: 0.3s"></span>
+            <span class="sparkle" style="--x: 82%; --y: 11%; --s: 4px; --d: 6.5s; --delay: 1.1s"></span>
+            <span class="sparkle" style="--x: 93%; --y: 27%; --s: 2px; --d: 5.1s; --delay: 0.6s"></span>
+            <span class="sparkle" style="--x: 12%; --y: 38%; --s: 3px; --d: 6.8s; --delay: 1.6s"></span>
+            <span class="sparkle" style="--x: 36%; --y: 31%; --s: 2px; --d: 4.6s; --delay: 0.2s"></span>
+            <span class="sparkle" style="--x: 64%; --y: 36%; --s: 3px; --d: 5.9s; --delay: 1.4s"></span>
+            <span class="sparkle" style="--x: 88%; --y: 41%; --s: 2px; --d: 4.4s; --delay: 0.7s"></span>
+        </div>
+    </div>
+
+    <div class="mobile-stage">
         <!-- Theme Switch Pill -->
         <header class="top-bar">
             <button type="button" class="theme-pill" id="themeToggle" aria-label="Ganti tema" title="Ganti tema">
@@ -404,8 +695,6 @@
         </header>
 
         <!-- Center Lock Emblem & Heading -->
-        <section class="hero-brand">
-           <!-- Center Lock Emblem & Heading -->
         <section class="hero-brand">
             <div class="lock-squircle" style="background: transparent; padding: 0; overflow: hidden;" aria-hidden="true">
                 <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -473,12 +762,17 @@
         (function () {
             var root = document.documentElement;
             var toggle = document.getElementById('themeToggle');
+            var themeColor = document.querySelector('meta[name="theme-color"]');
             var current = root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
 
             function applyTheme(theme) {
                 current = theme;
                 root.setAttribute('data-theme', theme);
                 root.setAttribute('data-bs-theme', theme);
+
+                if (themeColor) {
+                    themeColor.setAttribute('content', theme === 'dark' ? '#050b18' : '#dff1ff');
+                }
             }
 
             applyTheme(current);
