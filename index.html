@@ -201,7 +201,7 @@
         .app-header {
             position: sticky;
             top: 0;
-            z-index: 1020;
+            z-index: 1050;
             padding: calc(16px + env(safe-area-inset-top)) 18px 12px;
             background: transparent;
             transition: background-color 0.28s ease, backdrop-filter 0.28s ease, box-shadow 0.28s ease;
@@ -283,6 +283,17 @@
             flex-shrink: 0;
             align-items: center;
             gap: 8px;
+            z-index: 1060;
+            position: relative;
+        }
+
+        .header-menu {
+            z-index: 1070;
+            position: relative;
+        }
+
+        .header-dropdown {
+            z-index: 1080;
         }
 
         /* Theme Pill Toggle */
@@ -2355,6 +2366,156 @@
                 padding: 20px 17px;
             }
         }
+
+        /* Email / Password block on vault card */
+        .email-password-block {
+            margin-top: 10px;
+            padding: 8px 0 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .ep-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            padding: 6px 10px;
+            border-radius: 10px;
+            background: rgba(15, 45, 115, 0.03);
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+
+        html[data-theme="dark"] .ep-row {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .ep-row:hover {
+            background: rgba(15, 45, 115, 0.06);
+            border-color: rgba(15, 45, 115, 0.08);
+        }
+
+        html[data-theme="dark"] .ep-row:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.08);
+        }
+
+        .ep-label {
+            flex-shrink: 0;
+            width: 70px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .ep-value {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-soft);
+            overflow-wrap: break-word;
+        }
+
+        .ep-value.masked {
+            letter-spacing: 2px;
+            color: var(--muted);
+        }
+
+        .ep-eye {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .ep-eye:hover {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .ep-copy {
+            flex-shrink: 0;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--input-bg);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: color 0.15s ease, background-color 0.15s ease;
+        }
+
+        .ep-copy:hover {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .ep-copy.copied {
+            color: var(--success);
+            background: var(--success-soft);
+        }
+
+        /* Form input styles for email/password in vault sheet */
+        #vaultEmail,
+        #vaultPassword {
+            height: 48px;
+            padding: 0 14px;
+            border: 1.5px solid var(--border-strong);
+            border-radius: 14px;
+            background: var(--input-bg);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.92rem;
+            box-shadow: none;
+            width: 100%;
+        }
+
+        #vaultEmail:focus,
+        #vaultPassword:focus {
+            border-color: var(--primary);
+            background: var(--card);
+            box-shadow: 0 0 0 4px var(--primary-ring);
+            outline: 0;
+        }
+
+        .password-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-input-wrap .eye-toggle {
+            position: absolute;
+            right: 12px;
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.8rem;
+            z-index: 3;
+        }
+
+        .password-input-wrap .eye-toggle:hover {
+            color: var(--primary);
+        }
     </style>
 </head>
 <body>
@@ -2600,6 +2761,41 @@
                             required
                         ></textarea>
                         <div class="invalid-note d-none" id="vaultContentError" role="alert"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="vaultEmail" class="form-label">Email / Username (opsional)</label>
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="vaultEmail"
+                            name="email"
+                            placeholder="email@contoh.com atau username"
+                            autocomplete="off"
+                        >
+                        <div class="invalid-note d-none" id="vaultEmailError" role="alert"></div>
+                    </div>
+
+                    <div class="mb-3 password-input-wrap">
+                        <label for="vaultPassword" class="form-label">Password (opsional)</label>
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="vaultPassword"
+                            name="password"
+                            placeholder="••••••••"
+                            autocomplete="new-password"
+                        >
+                        <button
+                            type="button"
+                            class="eye-toggle"
+                            id="toggleVaultPassword"
+                            aria-label="Tampilkan password"
+                            aria-pressed="false"
+                        >
+                            <i class="bi bi-eye-slash" id="vaultPasswordEye" aria-hidden="true"></i>
+                        </button>
+                        <div class="invalid-note d-none" id="vaultPasswordError" role="alert"></div>
                     </div>
 
                     <button type="submit" class="sheet-submit">
@@ -3114,6 +3310,8 @@
                 title: title,
                 category: categoryName,
                 content: content,
+                email: typeof rawVault.email === 'string' ? rawVault.email.trim() : '',
+                password: typeof rawVault.password === 'string' ? rawVault.password : '',
                 isPinned: normalizeBool(rawVault.isPinned !== undefined ? rawVault.isPinned : rawVault.is_pinned),
                 createdAt: createdAt,
                 updatedAt: updatedAt
@@ -3191,6 +3389,12 @@
         vaultContentError: byId('vaultContentError'),
         vaultSubmitIcon: byId('vaultSubmitIcon'),
         vaultSubmitText: byId('vaultSubmitText'),
+        vaultEmail: byId('vaultEmail'),
+        vaultEmailError: byId('vaultEmailError'),
+        vaultPassword: byId('vaultPassword'),
+        vaultPasswordError: byId('vaultPasswordError'),
+        toggleVaultPassword: byId('toggleVaultPassword'),
+        vaultPasswordEye: byId('vaultPasswordEye'),
         categorySheet: byId('categorySheet'),
         categoryForm: byId('categoryForm'),
         categoryName: byId('categoryName'),
@@ -3394,7 +3598,7 @@
 
             if (!query) return true;
 
-            return vault.title.toLowerCase().indexOf(query) !== -1 || vault.content.toLowerCase().indexOf(query) !== -1;
+            return vault.title.toLowerCase().indexOf(query) !== -1 || vault.content.toLowerCase().indexOf(query) !== -1 || (vault.email || '').toLowerCase().indexOf(query) !== -1 || (vault.password || '').toLowerCase().indexOf(query) !== -1;
         }).sort(function (first, second) {
             var pinOrder = Number(second.isPinned) - Number(first.isPinned);
             if (pinOrder !== 0) return pinOrder;
@@ -3474,6 +3678,36 @@
             var title = escapeHtml(vault.title);
             var vaultId = escapeHtml(vault.id);
 
+            var emailHtml = '';
+            var copyEmailHtml = '';
+            var copyPasswordHtml = '';
+
+            if (vault.email) {
+                var emailId = 'email-' + vaultId;
+                emailHtml =
+                    '<div class="email-password-block">' +
+                    '<div class="ep-row" data-ep-type="email" data-vault-id="' + vaultId + '">' +
+                    '<span class="ep-label">Email</span>' +
+                    '<span class="ep-value" id="' + emailId + '">' + escapeHtml(vault.email) + '</span>' +
+                    '<button type="button" class="ep-copy" data-action="copy-email" data-vault-id="' + vaultId + '" title="Salin Email"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
+                    '</div>';
+            }
+
+            if (vault.password) {
+                var passwordId = 'pass-' + vaultId;
+                emailHtml +=
+                    '<div class="ep-row" data-ep-type="password" data-vault-id="' + vaultId + '">' +
+                    '<span class="ep-label">Password</span>' +
+                    '<span class="ep-value masked" id="' + passwordId + '">••••••••</span>' +
+                    '<button type="button" class="ep-eye" data-action="toggle-password" data-vault-id="' + vaultId + '" title="Tampilkan password"><i class="bi bi-eye-slash" aria-hidden="true"></i></button>' +
+                    '<button type="button" class="ep-copy" data-action="copy-password" data-vault-id="' + vaultId + '" title="Salin Password"><i class="bi bi-copy" aria-hidden="true"></i></button>' +
+                    '</div>';
+            }
+
+            if (emailHtml) {
+                emailHtml = '<div class="email-password-block">' + emailHtml + '</div>';
+            }
+
             return '<article class="vault-card ' + (vault.isPinned ? 'is-pinned' : '') + '" data-vault-id="' + vaultId + '" style="animation-delay: ' + (Math.min(index, 10) * 55) + 'ms">' +
                 '<div class="card-body-area">' +
                     '<div class="card-top">' +
@@ -3485,6 +3719,7 @@
                         '<div class="vault-content ' + (isMono ? 'mono' : '') + '">' + escapeHtml(vault.content) + '</div>' +
                         '<button type="button" class="content-toggle d-none" data-bs-toggle="modal" data-bs-target="#detailModal" data-vault-id="' + vaultId + '"><span>Lihat penuh</span><i class="bi bi-arrows-angle-expand" aria-hidden="true"></i></button>' +
                     '</div>' +
+                    emailHtml +
                 '</div>' +
                 '<div class="card-actions">' +
                     '<div class="action-cell"><button type="button" class="action-btn action-copy" data-action="copy"><i class="bi bi-copy" aria-hidden="true"></i><span>Salin</span></button></div>' +
@@ -3648,8 +3883,12 @@
         clearVaultErrors();
         dom.vaultTitle.value = vault ? vault.title : '';
         dom.vaultContent.value = vault ? vault.content : '';
+        dom.vaultEmail.value = vault ? (vault.email || '') : '';
+        dom.vaultPassword.value = vault ? (vault.password || '') : '';
         dom.vaultTitle.classList.remove('is-invalid');
         dom.vaultContent.classList.remove('is-invalid');
+        dom.vaultEmail.classList.remove('is-invalid');
+        dom.vaultPassword.classList.remove('is-invalid');
         dom.vaultSheetEyebrow.textContent = vault ? 'Perbarui' : 'Tambah baru';
         dom.vaultSheetTitle.textContent = vault ? 'Edit Catatan' : 'Simpan ke Vault';
         dom.vaultSubmitText.textContent = vault ? 'Simpan Perubahan' : 'Simpan ke Vault';
@@ -3671,6 +3910,8 @@
     function clearVaultErrors() {
         setFieldError(dom.vaultTitle, dom.vaultTitleError, '');
         setFieldError(dom.vaultContent, dom.vaultContentError, '');
+        setFieldError(dom.vaultEmail, dom.vaultEmailError, '');
+        setFieldError(dom.vaultPassword, dom.vaultPasswordError, '');
         dom.vaultCategoryError.textContent = '';
         dom.vaultCategoryError.classList.add('d-none');
     }
@@ -3698,6 +3939,8 @@
 
         var title = dom.vaultTitle.value.trim();
         var content = dom.vaultContent.value;
+        var email = dom.vaultEmail.value.trim();
+        var password = dom.vaultPassword.value;
         var selectedCategory = dom.vaultForm.querySelector('input[name="vaultCategory"]:checked');
         var hasErrors = false;
 
@@ -3734,6 +3977,8 @@
             existingVault.title = title;
             existingVault.category = category.name;
             existingVault.content = content;
+            existingVault.email = email;
+            existingVault.password = password;
             existingVault.updatedAt = timestamp;
         } else {
             state.vaults.push({
@@ -3741,6 +3986,8 @@
                 title: title,
                 category: category.name,
                 content: content,
+                email: email,
+                password: password,
                 isPinned: false,
                 createdAt: timestamp,
                 updatedAt: timestamp
@@ -4008,6 +4255,35 @@
                 return;
             }
 
+            if (action === 'copy-email') {
+                copyVaultContent(actionButton, vault.email);
+                return;
+            }
+
+            if (action === 'copy-password') {
+                copyVaultContent(actionButton, vault.password);
+                return;
+            }
+
+            if (action === 'toggle-password') {
+                var epRow = actionButton.closest('[data-ep-type="password"]');
+                var epValue = epRow ? epRow.querySelector('.ep-value') : null;
+                var epEye = actionButton.querySelector('i');
+                if (epValue && epEye) {
+                    var isMasked = epValue.classList.contains('masked');
+                    if (isMasked) {
+                        epValue.textContent = vault.password;
+                        epValue.classList.remove('masked');
+                        epEye.className = 'bi bi-eye';
+                    } else {
+                        epValue.textContent = '••••••••';
+                        epValue.classList.add('masked');
+                        epEye.className = 'bi bi-eye-slash';
+                    }
+                }
+                return;
+            }
+
             if (action === 'edit') {
                 openVaultSheet(vault);
                 return;
@@ -4150,6 +4426,22 @@
 
         dom.vaultContent.addEventListener('input', function () {
             setFieldError(dom.vaultContent, dom.vaultContentError, '');
+        });
+
+        dom.vaultEmail.addEventListener('input', function () {
+            setFieldError(dom.vaultEmail, dom.vaultEmailError, '');
+        });
+
+        dom.vaultPassword.addEventListener('input', function () {
+            setFieldError(dom.vaultPassword, dom.vaultPasswordError, '');
+        });
+
+        dom.toggleVaultPassword.addEventListener('click', function () {
+            var show = dom.vaultPassword.type === 'password';
+            dom.vaultPassword.type = show ? 'text' : 'password';
+            dom.vaultPasswordEye.className = show ? 'bi bi-eye' : 'bi bi-eye-slash';
+            dom.toggleVaultPassword.setAttribute('aria-pressed', show ? 'true' : 'false');
+            dom.vaultPassword.focus({ preventScroll: true });
         });
 
         dom.vaultCategoryChoices.addEventListener('change', function (event) {
